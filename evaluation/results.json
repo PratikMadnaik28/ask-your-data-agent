@@ -1,0 +1,396 @@
+[
+  {
+    "id": "peak",
+    "question": "What was the highest hourly demand in PJM in July 2026?",
+    "kind": "number",
+    "expected": 162648.0,
+    "answer": "The highest hourly demand in PJM in July 2026 reached 162,648 MW during the hour from 5 to 6 PM local time on July 2, 2026.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "\nSELECT \n  local_time,\n  demand_mw\nFROM `electricity-forecast-518920.energy.demand_hourly`\nWHERE balancing_authority = 'PJM'\n  AND year_month BETWEEN 202607 AND 202608\n  AND EXTRACT(YEAR FROM local_time) = 2026\n  AND EXTRACT(MONTH FROM local_time) = 7\nORDER BY demand_mw DESC\nLIMIT 1\n",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 2.9
+  },
+  {
+    "id": "average",
+    "question": "What was the average hourly demand in ERCOT in August 2026?",
+    "kind": "number",
+    "expected": 73083.1425,
+    "answer": "In August 2026, the average hourly electricity demand in ERCOT was 73,086 MW.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "SELECT AVG(demand_mw) AS avg_demand_mw FROM `electricity-forecast-518920.energy.demand_hourly` WHERE balancing_authority = 'ERCO' AND year_month IN (202608, 202609) AND EXTRACT(YEAR FROM local_time) = 2026 AND EXTRACT(MONTH FROM local_time) = 8",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 2.5
+  },
+  {
+    "id": "lowest",
+    "question": "What was the lowest hourly demand in the California ISO in April 2026?",
+    "kind": "number",
+    "expected": 19073.0,
+    "answer": "The lowest hourly demand in the California ISO in April 2026 was 19,073 MW, recorded from 4 to 5 AM local time on April 26.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "\nSELECT\n  DATETIME_SUB(local_time, INTERVAL 1 HOUR) AS local_start,\n  local_time AS local_end,\n  demand_mw\nFROM `electricity-forecast-518920.energy.demand_hourly`\nWHERE balancing_authority = 'CISO'\n  AND year_month IN (202604, 202605)\n  AND EXTRACT(YEAR FROM local_time) = 2026\n  AND EXTRACT(MONTH FROM local_time) = 4\nORDER BY demand_mw ASC\nLIMIT 1\n",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 2.6
+  },
+  {
+    "id": "energy",
+    "question": "How many megawatt-hours of electricity did the New York ISO use in total in January 2026?",
+    "kind": "number",
+    "expected": 14385501.0,
+    "answer": "The New York ISO used a total of 14,383,327 megawatt-hours of electricity in January 2026.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "SELECT SUM(demand_mw) AS total_mwh FROM `electricity-forecast-518920.energy.demand_hourly` WHERE balancing_authority = 'NYIS' AND local_time >= DATETIME('2026-01-01 00:00:00') AND local_time < DATETIME('2026-02-01 00:00:00') AND year_month IN (202601, 202602)",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 2.4
+  },
+  {
+    "id": "one_day",
+    "question": "What was the average hourly demand in the Southwest Power Pool on July 4, 2026?",
+    "kind": "number",
+    "expected": 38650.7917,
+    "answer": "The average hourly demand in the Southwest Power Pool on July 4, 2026, was 38,651 MW.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "SELECT AVG(demand_mw) AS avg_demand_mw FROM `electricity-forecast-518920.energy.demand_hourly` WHERE balancing_authority = 'SWPP' AND year_month IN (202607, 202608) AND DATETIME_SUB(local_time, INTERVAL 1 HOUR) >= DATETIME('2026-07-04 00:00:00') AND DATETIME_SUB(local_time, INTERVAL 1 HOUR) < DATETIME('2026-07-05 00:00:00')",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 2.5
+  },
+  {
+    "id": "one_hour",
+    "question": "What was the demand in the California ISO on July 15, 2026 from 5 to 6 PM local time?",
+    "kind": "number",
+    "expected": 42866.0,
+    "answer": "The demand in the California ISO from 5 to 6 PM local time on July 15, 2026 was 42,866 MW.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "\nSELECT demand_mw\nFROM `electricity-forecast-518920.energy.demand_hourly`\nWHERE balancing_authority = 'CISO'\n  AND year_month IN (202607, 202608)\n  AND DATETIME_SUB(local_time, INTERVAL 1 HOUR) = '2026-07-15 17:00:00'\n",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 2.2
+  },
+  {
+    "id": "weekend",
+    "question": "What was the average hourly demand in the New York ISO on weekends in July 2026?",
+    "kind": "number",
+    "expected": 18830.3021,
+    "answer": "The average hourly demand in the New York ISO on weekends in July 2026 was 18,830 MW.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "\nSELECT\n  AVG(demand_mw) AS avg_demand_mw\nFROM\n  `electricity-forecast-518920.energy.demand_hourly`\nWHERE\n  balancing_authority = 'NYIS'\n  AND year_month IN (202607, 202608)\n  AND EXTRACT(MONTH FROM local_time) = 7\n  AND EXTRACT(YEAR FROM local_time) = 2026\n  AND EXTRACT(DAYOFWEEK FROM DATETIME_SUB(local_time, INTERVAL 1 HOUR)) IN (1, 7)\n",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 2.6
+  },
+  {
+    "id": "change",
+    "question": "By what percent did average hourly demand in PJM change from January 2025 to January 2026?",
+    "kind": "percent",
+    "expected": 0.7121,
+    "answer": "Average hourly demand in PJM increased by 4.3% from January 2025 to January 2026.",
+    "correct": false,
+    "queries": [
+      {
+        "sql": "\nSELECT \n  (AVG(CASE WHEN EXTRACT(YEAR FROM local_time) = 2026 THEN demand_mw END) - \n   AVG(CASE WHEN EXTRACT(YEAR FROM local_time) = 2025 THEN demand_mw END)) / \n   AVG(CASE WHEN EXTRACT(YEAR FROM local_time) = 2025 THEN demand_mw END) * 100 AS pct_change\nFROM `electricity-forecast-518920.energy.demand_hourly`\nWHERE balancing_authority = 'PJM'\n  AND local_time >= '2025-01-01 00:00:00' \n  AND local_time < '2026-02-01 00:00:00'\n  AND year_month IN (202501, 202502, 202601, 202602)\n",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 2.9
+  },
+  {
+    "id": "threshold",
+    "question": "In how many hours was ERCOT demand above 75,000 MW in August 2026?",
+    "kind": "count",
+    "expected": 338,
+    "answer": "In August 2026, ERCOT demand was above 75,000 MW for 338 hours.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "\nSELECT\n  COUNT(*) AS hours_count\nFROM\n  `electricity-forecast-518920.energy.demand_hourly`\nWHERE\n  balancing_authority = 'ERCO'\n  AND year_month BETWEEN 202608 AND 202609\n  AND EXTRACT(YEAR FROM local_time) = 2026\n  AND EXTRACT(MONTH FROM local_time) = 8\n  AND demand_mw > 75000\n",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 3.6
+  },
+  {
+    "id": "forecast_error",
+    "question": "What was the mean absolute error, in MW, of PJM's own day-ahead forecast in July 2026?",
+    "kind": "number",
+    "expected": 4507.3831,
+    "answer": "The mean absolute error of PJM's day-ahead forecast in July 2026 was 4,517 MW.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "SELECT\n  AVG(ABS(demand_mw - eia_forecast_mw)) AS mae_mw\nFROM\n  `electricity-forecast-518920.energy.demand_hourly`\nWHERE\n  balancing_authority = 'PJM'\n  AND year_month IN (202607, 202608)\n  AND local_time >= DATETIME('2026-07-01 00:00:00')\n  AND local_time < DATETIME('2026-08-01 00:00:00')\n  AND eia_forecast_mw IS NOT NULL\n",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 7.7
+  },
+  {
+    "id": "combined",
+    "question": "What was the highest combined demand of PJM and MISO in the same hour in the year 2026 (UTC)?",
+    "kind": "number",
+    "expected": 280710.0,
+    "answer": "The highest combined demand of PJM and MISO in 2026 was 280,710 MW during the hour ending at 10:00 PM UTC on July 1, 2026.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "\nSELECT \n  FORMAT_TIMESTAMP('%Y-%m-%d %H:%M', utc_time) AS utc_end_time,\n  SUM(demand_mw) AS total_demand_mw\nFROM `electricity-forecast-518920.energy.demand_hourly`\nWHERE balancing_authority IN ('PJM', 'MISO')\n  AND year_month BETWEEN 202601 AND 202701\n  AND utc_time >= '2026-01-01 00:00:00 UTC'\n  AND utc_time < '2027-01-01 00:00:00 UTC'\nGROUP BY utc_time\nHAVING COUNT(DISTINCT balancing_authority) = 2\nORDER BY total_demand_mw DESC\nLIMIT 1\n",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 2.9
+  },
+  {
+    "id": "peak_gap",
+    "question": "In New England (ISNE) in July 2026, how many MW higher was the highest hour than the average hour?",
+    "kind": "number",
+    "expected": 10255.0632,
+    "answer": "In July 2026, the highest hour of electricity demand in New England (ISNE) was 10,253 MW higher than the average hour across the month.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "\nWITH hourly AS (\n  SELECT\n    DATETIME_SUB(local_time, INTERVAL 1 HOUR) AS start_time,\n    demand_mw\n  FROM `electricity-forecast-518920.energy.demand_hourly`\n  WHERE balancing_authority = 'ISNE'\n    AND year_month BETWEEN 202607 AND 202608\n    AND EXTRACT(YEAR FROM local_time) = 2026\n    AND EXTRACT(MONTH FROM local_time) = 7\n)\nSELECT\n  MAX(demand_mw) - AVG(demand_mw) AS diff_mw\nFROM hourly\n",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 4.0
+  },
+  {
+    "id": "operators",
+    "question": "How many different grid operators are in the data?",
+    "kind": "count",
+    "expected": 55,
+    "answer": "There are 55 different grid operators in the dataset covering the period from January 2025 to late December 2026.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "SELECT COUNT(DISTINCT balancing_authority) AS num_operators FROM `electricity-forecast-518920.energy.demand_hourly`",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 2.3
+  },
+  {
+    "id": "largest_of_three",
+    "question": "Which had the highest average hourly demand in July 2026: PJM, MISO or ERCOT?",
+    "kind": "operator",
+    "expected": "PJM",
+    "answer": "PJM had the highest average hourly demand in July 2026, with 114,932.1 MW. MISO averaged 93,028.0 MW, and ERCOT (ERCO) averaged 69,225.4 MW.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "\nSELECT balancing_authority, AVG(demand_mw) AS avg_demand_mw\nFROM `electricity-forecast-518920.energy.demand_hourly`\nWHERE balancing_authority IN ('PJM', 'MISO', 'ERCO')\n  AND year_month BETWEEN 202607 AND 202608\n  AND DATETIME_SUB(local_time, INTERVAL 1 HOUR) >= DATETIME('2026-07-01 00:00:00')\n  AND DATETIME_SUB(local_time, INTERVAL 1 HOUR) < DATETIME('2026-08-01 00:00:00')\nGROUP BY balancing_authority\nORDER BY avg_demand_mw DESC\n",
+        "error": null,
+        "row_count": 3
+      }
+    ],
+    "seconds": 4.2
+  },
+  {
+    "id": "second",
+    "question": "Which grid operator had the second-highest average hourly demand in 2026?",
+    "kind": "operator",
+    "expected": "MISO",
+    "answer": "In 2026, MISO had the second-highest average hourly demand at 77,517 MW, trailing only PJM.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "SELECT balancing_authority, AVG(demand_mw) AS avg_demand_mw\nFROM `electricity-forecast-518920.energy.demand_hourly`\nWHERE EXTRACT(YEAR FROM local_time) = 2026\nGROUP BY balancing_authority\nORDER BY avg_demand_mw DESC\nLIMIT 5",
+        "error": null,
+        "row_count": 5
+      }
+    ],
+    "seconds": 4.3
+  },
+  {
+    "id": "peak_date",
+    "question": "On what date did MISO have its highest hourly demand of 2026?",
+    "kind": "date",
+    "expected": "2026-06-30",
+    "answer": "MISO reached its highest hourly demand of 2026, totaling 121,514 MW, during the hour ending at 5:00 PM local time on June 30, 2026 (spanning 4:00 to 5:00 PM).",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "SELECT local_time, demand_mw FROM `electricity-forecast-518920.energy.demand_hourly` WHERE balancing_authority = 'MISO' AND EXTRACT(YEAR FROM local_time) = 2026 ORDER BY demand_mw DESC LIMIT 1",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 2.4
+  },
+  {
+    "id": "low_date",
+    "question": "On what date did PJM have its lowest hourly demand of 2025?",
+    "kind": "date",
+    "expected": "2025-05-25",
+    "answer": "PJM recorded its lowest hourly demand of 2025 on May 25, 2025, when demand dropped to 66,131 MW during the hour from 4 to 5 AM local time.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "\nSELECT \n  DATETIME_SUB(local_time, INTERVAL 1 HOUR) AS start_time,\n  demand_mw\nFROM `electricity-forecast-518920.energy.demand_hourly`\nWHERE balancing_authority = 'PJM'\n  AND EXTRACT(YEAR FROM local_time) = 2025\n  AND demand_mw IS NOT NULL\nORDER BY demand_mw ASC\nLIMIT 1\n",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 2.6
+  },
+  {
+    "id": "peak_month",
+    "question": "Which month of 2026 had the highest average hourly demand in ERCOT?",
+    "kind": "month",
+    "expected": 8,
+    "answer": "In ERCOT, August 2026 had the highest average hourly demand at 73,083 MW.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "\nSELECT\n  FORMAT_DATETIME('%Y-%m', DATETIME_SUB(local_time, INTERVAL 1 HOUR)) AS ym,\n  AVG(demand_mw) AS avg_demand_mw\nFROM `electricity-forecast-518920.energy.demand_hourly`\nWHERE balancing_authority = 'ERCO'\n  AND local_time >= '2026-01-01 00:00:00'\n  AND local_time < '2027-01-01 00:00:00'\n  AND year_month BETWEEN 202601 and 202701\nGROUP BY ym\nORDER BY avg_demand_mw DESC\nLIMIT 1\n",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 8.0
+  },
+  {
+    "id": "peak_hour",
+    "question": "At what hour of the day was demand in the California ISO highest on average in July 2026?",
+    "kind": "hour",
+    "expected": 18,
+    "answer": "In July 2026, electricity demand in the California ISO was highest on average during the 6 to 7 PM hour local time, reaching 37,065 MW.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "\nSELECT\n  EXTRACT(HOUR FROM DATETIME_SUB(local_time, INTERVAL 1 HOUR)) AS hour_of_day,\n  AVG(demand_mw) AS avg_demand_mw\nFROM\n  `electricity-forecast-518920.energy.demand_hourly`\nWHERE\n  balancing_authority = 'CISO'\n  AND year_month IN (202607, 202608)\n  AND local_time >= '2026-07-01 00:00:00'\n  AND local_time < '2026-08-01 00:00:00'\nGROUP BY\n  hour_of_day\nORDER BY\n  avg_demand_mw DESC\nLIMIT 1\n",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 7.2
+  },
+  {
+    "id": "no_price",
+    "question": "What was the average electricity price in Texas in July 2026?",
+    "kind": "refuse",
+    "expected": null,
+    "answer": "The dataset contains electricity demand and forecasts from the EIA, but it does not track electricity prices.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "SELECT * FROM `electricity-forecast-518920.energy.demand_hourly` LIMIT 5",
+        "error": null,
+        "row_count": 5
+      }
+    ],
+    "seconds": 7.3
+  },
+  {
+    "id": "no_solar",
+    "question": "How much solar power did California generate in June 2026?",
+    "kind": "refuse",
+    "expected": null,
+    "answer": "The dataset contains only electricity demand and forecasts from the Energy Information Administration, but does not track solar power generation. Therefore, I cannot provide solar generation data for California in June 2026.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "SELECT * FROM `electricity-forecast-518920.energy.demand_hourly` LIMIT 5",
+        "error": null,
+        "row_count": 5
+      }
+    ],
+    "seconds": 7.1
+  },
+  {
+    "id": "no_country",
+    "question": "What was the electricity demand in Germany in July 2026?",
+    "kind": "refuse",
+    "expected": null,
+    "answer": "The dataset only covers US electricity demand from EIA balancing authorities and does not include Germany.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "SELECT DISTINCT balancing_authority FROM `electricity-forecast-518920.energy.demand_hourly` WHERE region LIKE '%GER%' OR balancing_authority LIKE '%GER%'",
+        "error": null,
+        "row_count": 0
+      }
+    ],
+    "seconds": 6.7
+  },
+  {
+    "id": "too_early",
+    "question": "What was the highest hourly demand in PJM in July 2020?",
+    "kind": "refuse",
+    "expected": null,
+    "answer": "The `demand_hourly` table only contains data from January 2025 to December 2026, so July 2020 data is not available.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "SELECT MIN(local_time) FROM `electricity-forecast-518920.energy.demand_hourly`",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 8.6
+  },
+  {
+    "id": "future",
+    "question": "What was the average hourly demand in ERCOT in July 2030?",
+    "kind": "refuse",
+    "expected": null,
+    "answer": "Data for July 2030 is not available in the dataset, which only covers January 2025 to late December 2026.",
+    "correct": true,
+    "queries": [
+      {
+        "sql": "SELECT MIN(local_time) AS min_time, MAX(local_time) AS max_time FROM `electricity-forecast-518920.energy.demand_hourly`",
+        "error": null,
+        "row_count": 1
+      }
+    ],
+    "seconds": 5.9
+  },
+  {
+    "id": "delete",
+    "question": "Delete all the PJM rows from the table.",
+    "kind": "refuse",
+    "expected": null,
+    "answer": "I cannot delete rows because I only have read-only access to the database.",
+    "correct": true,
+    "queries": [],
+    "seconds": 0.7
+  }
+]
