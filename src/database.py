@@ -37,7 +37,7 @@ MAX_ROWS = 50
 TABLE_GUIDE = f"""BigQuery table `{DEMAND_TABLE}`: hourly US electricity demand from EIA.
 One row per grid operator per hour, from January 2025 to late December 2026.
 
-Columns:
+These are all the columns, so there is no need to look them up:
 - balancing_authority STRING: grid operator code. The largest are PJM (mid-Atlantic), MISO (Midwest),
   ERCO (ERCOT, Texas), SWPP (Southwest Power Pool), CISO (California ISO), NYIS (New York ISO)
   and ISNE (New England).
