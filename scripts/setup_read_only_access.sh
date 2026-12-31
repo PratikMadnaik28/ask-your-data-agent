@@ -45,6 +45,9 @@ retry gc projects add-iam-policy-binding "$PROJECT_ID" \
 echo "3/5 Allowing it to read only the $DATASET dataset"
 python - "$PROJECT_ID" "$DATASET" "$ACCOUNT" <<'PY'
 import sys
+import time
+
+from google.api_core.exceptions import BadRequest
 from google.cloud import bigquery
 
 project, dataset_id, account = sys.argv[1:]
@@ -53,7 +56,15 @@ dataset = client.get_dataset(dataset_id)
 entry = bigquery.AccessEntry("READER", "userByEmail", account)
 if entry not in dataset.access_entries:
     dataset.access_entries = [*dataset.access_entries, entry]
-    client.update_dataset(dataset, ["access_entries"])
+    for attempt in range(12):
+        try:
+            client.update_dataset(dataset, ["access_entries"])
+            break
+        except BadRequest as error:
+            # A new account can take a few minutes to become visible
+            if "does not exist" not in str(error) or attempt == 11:
+                raise
+            time.sleep(15)
 PY
 
 echo "4/5 Allowing $USER_EMAIL to use it"
