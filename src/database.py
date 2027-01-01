@@ -40,7 +40,7 @@ One row per grid operator per hour, from January 2025 to late December 2026.
 These are all the columns, so there is no need to look them up:
 - balancing_authority STRING: grid operator code. The largest are PJM (mid-Atlantic), MISO (Midwest),
   ERCO (ERCOT, Texas), SWPP (Southwest Power Pool), CISO (California ISO), NYIS (New York ISO)
-  and ISNE (New England).
+  and ISNE (New England). Filter with these exact codes: ERCOT is 'ERCO', California ISO is 'CISO'.
 - region STRING: EIA region code: CAL, CAR (Carolinas), CENT, FLA, MIDA, MIDW, NE (New England),
   NW, NY, SE, SW, TEN (Tennessee), TEX
 - utc_time TIMESTAMP: the END of the hour in UTC
@@ -55,8 +55,13 @@ Rules:
 - Because each row is one hour, SUM(demand_mw) is energy in megawatt-hours (MWh).
 - year_month uses UTC, so local months can cross into the next UTC month. When you filter by local
   time, also filter year_month to that month and the next one to scan less data.
+- year_month only reduces the data scanned. It never replaces the exact local start and end dates.
+- To compare periods, calculate each period in its own CTE, each with its own start and end dates.
 - Some hours are missing. Do not treat a missing hour as zero.
-- To add several operators together, group by utc_time, because local times differ."""
+- To add several operators together, group by utc_time only. Never select or group by local_time in that
+  query: local times differ, so the operators would land in separate groups and not be added.
+- EXTRACT(HOUR FROM DATETIME_SUB(local_time, INTERVAL 1 HOUR)) is already the START of the hour: 9 means
+  9 to 10 AM. Do not step back a second time when you write the answer."""
 
 
 class QueryRejected(Exception):

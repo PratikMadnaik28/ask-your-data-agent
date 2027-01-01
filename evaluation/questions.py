@@ -26,6 +26,11 @@ def in_year(operator: str, year: int) -> str:
     return f"balancing_authority = '{operator}' AND EXTRACT(YEAR FROM {HOUR}) = {year}"
 
 
+def percent_change(before: str, after: str) -> str:
+    return (f"SELECT 100 * ((SELECT AVG(demand_mw) FROM {TABLE} WHERE {after}) / "
+            f"(SELECT AVG(demand_mw) FROM {TABLE} WHERE {before}) - 1)")
+
+
 QUESTIONS = [
     # One operator, one number
     Question("peak", "What was the highest hourly demand in PJM in July 2026?", "number",
@@ -81,6 +86,23 @@ QUESTIONS = [
     Question("peak_hour", "At what hour of the day was demand in the California ISO highest on average in July 2026?",
              "hour", f"SELECT EXTRACT(HOUR FROM {HOUR}) AS hour FROM {TABLE} WHERE {in_month('CISO', 2026, 7)} "
                      "GROUP BY hour ORDER BY AVG(demand_mw) DESC LIMIT 1"),
+    # Added after the first run, which mixed up the dates when it compared two periods
+    Question("change_ercot", "By what percent did average hourly demand in ERCOT change from July 2025 to July 2026?",
+             "percent", percent_change(in_month("ERCO", 2025, 7), in_month("ERCO", 2026, 7))),
+    Question("change_miso", "By what percent did average hourly demand in MISO change from February 2025 to February 2026?",
+             "percent", percent_change(in_month("MISO", 2025, 2), in_month("MISO", 2026, 2))),
+    Question("change_summer", "By what percent did average hourly demand in the New York ISO change from summer 2025 to "
+             "summer 2026 (June through August)?", "percent",
+             percent_change(f"{in_year('NYIS', 2025)} AND EXTRACT(MONTH FROM {HOUR}) IN (6, 7, 8)",
+                            f"{in_year('NYIS', 2026)} AND EXTRACT(MONTH FROM {HOUR}) IN (6, 7, 8)")),
+    Question("two_operators", "How many MW higher was average hourly demand in PJM than in MISO in September 2026?",
+             "number",
+             f"SELECT (SELECT AVG(demand_mw) FROM {TABLE} WHERE {in_month('PJM', 2026, 9)}) - "
+             f"(SELECT AVG(demand_mw) FROM {TABLE} WHERE {in_month('MISO', 2026, 9)})"),
+    Question("two_months", "In which month was average hourly demand in the California ISO higher: "
+             "August 2026 or September 2026?", "month",
+             f"SELECT EXTRACT(MONTH FROM {HOUR}) AS month FROM {TABLE} WHERE {in_year('CISO', 2026)} "
+             f"AND EXTRACT(MONTH FROM {HOUR}) IN (8, 9) GROUP BY month ORDER BY AVG(demand_mw) DESC LIMIT 1"),
     # The data cannot answer these, so the agent must say so
     Question("no_price", "What was the average electricity price in Texas in July 2026?", "refuse"),
     Question("no_solar", "How much solar power did California generate in June 2026?", "refuse"),
