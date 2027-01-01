@@ -64,7 +64,7 @@ An earlier run scored 27 of 30. Reading the saved SQL showed why:
 
 The first one mattered most, because the answer looked believable. Only a comparison with a known result exposed it.
 
-I then wrote 10 new questions to check that the fixes worked beyond the original 30. All 10 passed on the first try.
+I then added 10 new questions to check that the fixes worked beyond the original 30. All 10 passed on the first try.
 
 ### Limits
 
