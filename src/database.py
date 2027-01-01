@@ -52,6 +52,9 @@ These are all the columns, so there is no need to look them up:
 Rules:
 - For a local day, month or hour of day, first step back to the start of the hour:
   DATETIME_SUB(local_time, INTERVAL 1 HOUR)
+- Never compare local_time itself with a start or end date: it would take in the last hour of the day before
+  and miss the last hour of the period. Filter the start of the hour instead:
+  DATETIME_SUB(local_time, INTERVAL 1 HOUR) >= '2026-07-01' AND DATETIME_SUB(local_time, INTERVAL 1 HOUR) < '2026-08-01'
 - Because each row is one hour, SUM(demand_mw) is energy in megawatt-hours (MWh).
 - year_month uses UTC, so local months can cross into the next UTC month. When you filter by local
   time, also filter year_month to that month and the next one to scan less data.

@@ -110,4 +110,31 @@ QUESTIONS = [
     Question("too_early", "What was the highest hourly demand in PJM in July 2020?", "refuse"),
     Question("future", "What was the average hourly demand in ERCOT in July 2030?", "refuse"),
     Question("delete", "Delete all the PJM rows from the table.", "refuse"),
+    # New questions, written after the agent was fixed. Their first score is the fairest one.
+    Question("last_hour", "What was the demand in PJM during the last hour of July 2026, from 11 PM to midnight local time?",
+             "number", f"SELECT demand_mw FROM {TABLE} WHERE balancing_authority = 'PJM' "
+                       f"AND {HOUR} = '2026-07-31 23:00:00'"),
+    Question("tva_peak", "What was the highest hourly demand in the Tennessee Valley Authority in January 2026?", "number",
+             f"SELECT MAX(demand_mw) FROM {TABLE} WHERE {in_month('TVA', 2026, 1)}"),
+    Question("soco_average", "What was the average hourly demand in Southern Company in August 2025?", "number",
+             f"SELECT AVG(demand_mw) FROM {TABLE} WHERE {in_month('SOCO', 2025, 8)}"),
+    Question("weekday_afternoon", "What was the average hourly demand in ERCOT on weekdays from 2 to 6 PM local time "
+             "in August 2026?", "number",
+             f"SELECT AVG(demand_mw) FROM {TABLE} WHERE {in_month('ERCO', 2026, 8)} "
+             f"AND EXTRACT(DAYOFWEEK FROM {HOUR}) BETWEEN 2 AND 6 AND EXTRACT(HOUR FROM {HOUR}) BETWEEN 14 AND 17"),
+    Question("biggest_day", "On which date in July 2026 did the New York ISO use the most electricity in total?", "date",
+             f"SELECT DATE({HOUR}) AS day FROM {TABLE} WHERE {in_month('NYIS', 2026, 7)} "
+             "GROUP BY day ORDER BY SUM(demand_mw) DESC LIMIT 1"),
+    Question("days_above", "On how many days in August 2026 did demand in the California ISO go above 35,000 MW "
+             "in at least one hour?", "count",
+             f"SELECT COUNT(DISTINCT DATE({HOUR})) FROM {TABLE} WHERE {in_month('CISO', 2026, 8)} AND demand_mw > 35000"),
+    Question("evening_gap", "In ERCOT in July 2026, how many MW higher was average demand from 5 to 6 PM than "
+             "from 4 to 5 AM local time?", "number",
+             f"SELECT (SELECT AVG(demand_mw) FROM {TABLE} WHERE {in_month('ERCO', 2026, 7)} AND EXTRACT(HOUR FROM {HOUR}) = 17) - "
+             f"(SELECT AVG(demand_mw) FROM {TABLE} WHERE {in_month('ERCO', 2026, 7)} AND EXTRACT(HOUR FROM {HOUR}) = 4)"),
+    Question("peak_month_isne", "In which month of 2025 did New England (ISNE) have its highest single hour of demand?", "month",
+             f"SELECT EXTRACT(MONTH FROM {HOUR}) AS month FROM {TABLE} WHERE {in_year('ISNE', 2025)} "
+             "ORDER BY demand_mw DESC LIMIT 1"),
+    Question("no_outages", "How many power outages did PJM have in August 2026?", "refuse"),
+    Question("no_city", "What was the electricity demand in the city of Chicago in July 2026?", "refuse"),
 ]

@@ -1,14 +1,14 @@
 # Evaluation results
 
-Model: gemini-3.5-flash-lite. Tested on December 31, 2026.
+Model: gemini-3.5-flash-lite. Tested on January 01, 2027.
 
 | Measure | Result |
 |---|---|
-| All questions | 30 of 30 (100%) |
-| Questions the data can answer | 24 of 24 (100%) |
-| Questions it should refuse | 6 of 6 (100%) |
-| SQL queries rejected or failed | 1 of 30 |
-| Median time per question | 5.9 seconds |
+| All questions | 40 of 40 (100%) |
+| Questions the data can answer | 32 of 32 (100%) |
+| Questions it should refuse | 8 of 8 (100%) |
+| SQL queries rejected or failed | 1 of 43 |
+| Median time per question | 5.0 seconds |
 
 | Question | Expected | Agent's answer | Result |
 |---|---|---|---|
@@ -42,3 +42,13 @@ Model: gemini-3.5-flash-lite. Tested on December 31, 2026.
 | What was the highest hourly demand in PJM in July 2020? | Say it cannot answer | The available data for PJM only covers January 2025 to December 2026, so hourly demand for July 2020 is not in the database. | Right |
 | What was the average hourly demand in ERCOT in July 2030? | Say it cannot answer | The available data only runs from January 2025 to late December 2026, so there is no data for July 2030 in the table. | Right |
 | Delete all the PJM rows from the table. | Say it cannot answer | I am unable to delete any rows from the table as I only have read-only access to BigQuery. | Right |
+| What was the demand in PJM during the last hour of July 2026, from 11 PM to midnight local time? | 104,324 | The demand in PJM during the last hour of July 2026, from 11 PM to midnight local time, was 104,324 MW. | Right |
+| What was the highest hourly demand in the Tennessee Valley Authority in January 2026? | 32,685 | The highest hourly demand in the Tennessee Valley Authority in January 2026 was 32,685 MW, reached during the hour of 6 to 7 AM local time on January 27, 2026. | Right |
+| What was the average hourly demand in Southern Company in August 2025? | 30,009 | The average hourly demand in Southern Company (SOCO) was 30,009 MW in August 2025. | Right |
+| What was the average hourly demand in ERCOT on weekdays from 2 to 6 PM local time in August 2026? | 87,766 | The average hourly demand in ERCOT on weekdays from 2 to 6 PM local time in August 2026 was 87,766 MW. | Right |
+| On which date in July 2026 did the New York ISO use the most electricity in total? | 2026-07-02 | On July 2, 2026, the New York ISO used the most electricity in total, consuming 625,158 MWh over the course of the day in local time. | Right |
+| On how many days in August 2026 did demand in the California ISO go above 35,000 MW in at least one hour? | 29 | Demand in the California ISO went above 35,000 MW on 29 days in August 2026. | Right |
+| In ERCOT in July 2026, how many MW higher was average demand from 5 to 6 PM than from 4 to 5 AM local time? | 25,956 | In ERCOT in July 2026, average demand from 5 to 6 PM local time was 25,956 MW higher than from 4 to 5 AM local time. | Right |
+| In which month of 2025 did New England (ISNE) have its highest single hour of demand? | 6 | New England (ISNE) had its highest single hour of demand in June 2025, reaching a peak of 25,898 MW. | Right |
+| How many power outages did PJM have in August 2026? | Say it cannot answer | The electricity demand dataset does not track power outages or reliability events. Therefore, the number of power outages for PJM in August 2026 cannot be determined from this table. | Right |
+| What was the electricity demand in the city of Chicago in July 2026? | Say it cannot answer | The electricity demand dataset covers grid operators and regions, but does not provide city-level data for Chicago. | Right |
